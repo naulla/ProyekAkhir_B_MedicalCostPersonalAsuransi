@@ -1,0 +1,8 @@
+Nama kolom,Arti,Satuan,Tipe yang ditetapkan,Peran,Catatan mutu
+age,Umur penerima manfaat utama,tahun,numerik bulat,fitur,tanpa nilai hilang; rentang 18-64
+sex,Jenis kelamin pemegang asuransi,-,"kategori (female, male)",fitur,label konsisten
+bmi,Indeks massa tubuh,kg/m²,numerik kontinu,fitur,"9 titik di luar pagar IQR, dipertahankan"
+children,Jumlah anak/tanggungan yang dicakup,orang,numerik bulat (ordinal),fitur,nilai 0-5; nol sah
+region,Wilayah tinggal di AS,-,kategori (4 wilayah),fitur,label konsisten
+smoker,Status merokok,-,"kategori biner (yes, no)",target,"tidak seimbang, garis dasar 79.51%"
+charges,Biaya medis yang ditagihkan asuransi (periode: asumsi tahunan),USD,numerik kontinu,dibuang dari fitur utama (bocor); dipakai hanya pada skenario pembanding,menceng ke kanan; 139 titik di luar pagar
