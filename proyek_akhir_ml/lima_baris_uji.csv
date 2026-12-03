@@ -1,0 +1,6 @@
+age,sex,bmi,children,region,y_aktual,y_prediksi_colab
+58,female,27.17,0,northwest,no,no
+46,male,25.8,5,southwest,no,no
+54,male,30.8,1,southeast,yes,no
+30,male,28.69,3,northwest,yes,no
+33,female,18.5,1,southwest,no,no
