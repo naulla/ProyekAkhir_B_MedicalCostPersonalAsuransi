@@ -1,0 +1,59 @@
+{
+  "nama_model": "Varian 2 — penyetelan k-NN",
+  "tanggal_dibuat": "2026-12-03",
+  "versi_sklearn": "1.9.1",
+  "target": "smoker",
+  "kelas_positif": "yes",
+  "kolom_input": [
+    "age",
+    "sex",
+    "bmi",
+    "children",
+    "region"
+  ],
+  "fitur_numerik": [
+    "age",
+    "bmi",
+    "children"
+  ],
+  "fitur_kategorik": [
+    "sex",
+    "region"
+  ],
+  "nilai_kategorik": {
+    "sex": [
+      "female",
+      "male"
+    ],
+    "region": [
+      "northeast",
+      "northwest",
+      "southeast",
+      "southwest"
+    ]
+  },
+  "rentang_numerik": {
+    "age": [
+      18.0,
+      64.0
+    ],
+    "bmi": [
+      15.96,
+      53.13
+    ],
+    "children": [
+      0.0,
+      5.0
+    ]
+  },
+  "kelas": [
+    "no",
+    "yes"
+  ],
+  "metrik_uji": {
+    "accuracy": 0.6604,
+    "macro_f1": 0.4898,
+    "f1_perokok": 0.1947
+  },
+  "catatan_peluang": "Model k-NN dengan k=1: peluang hanya bernilai 0 atau 1 karena diambil dari satu tetangga terdekat. Itu bukan tingkat keyakinan."
+}
