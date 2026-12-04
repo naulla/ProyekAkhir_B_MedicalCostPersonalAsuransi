@@ -3,7 +3,11 @@
 Proyek Akhir **Pembelajaran Mesin (INF62325)** · S1 Informatika, Fakultas Ilmu Tarbiyah dan Keguruan
 Universitas Islam Negeri Siber Syekh Nurjati Cirebon · Kelas 5B · Kelompok 1 · Semester V 2026/2027
 
-Repository ini membandingkan dua algoritma klasifikasi, **k-Nearest Neighbors (k-NN)** dan **Gaussian Naïve Bayes**, untuk memprediksi apakah seorang peserta asuransi kesehatan **perokok atau bukan** dari umur, jenis kelamin, BMI, jumlah anak, dan wilayah tempat tinggal.
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://smoker-predictor.streamlit.app/)
+
+🔗 **Aplikasi web (demo langsung): <https://smoker-predictor.streamlit.app/>**
+
+Repository ini membandingkan dua algoritma klasifikasi, **k-Nearest Neighbors (k-NN)** dan **Gaussian Naïve Bayes**, untuk memprediksi apakah seorang peserta asuransi kesehatan **perokok atau bukan** dari umur, jenis kelamin, BMI, jumlah anak, dan wilayah tempat tinggal. Model terpilih dikemas menjadi aplikasi web Streamlit.
 
 > **Ringkasan hasil:** tanpa kolom `charges` (biaya medis), kelima fitur hampir tidak membawa informasi tentang status merokok. Model terbaik (k-NN hasil penyetelan) hanya sedikit di atas model yang selalu menjawab "bukan perokok", dan belum dapat disebut andal. Temuan ini dilaporkan apa adanya, lengkap dengan buktinya (lihat [Hasil](#hasil)).
 
@@ -19,10 +23,11 @@ Repository ini membandingkan dua algoritma klasifikasi, **k-Nearest Neighbors (k
 6. [Alur Kerja dan Metodologi](#alur-kerja-dan-metodologi)
 7. [Hasil](#hasil)
 8. [Kesimpulan](#kesimpulan)
-9. [Keterbatasan](#keterbatasan)
-10. [Cara Menjalankan](#cara-menjalankan)
-11. [Status Pengerjaan](#status-pengerjaan)
-12. [Sumber Data](#sumber-data)
+9. [Aplikasi Web](#aplikasi-web)
+10. [Keterbatasan](#keterbatasan)
+11. [Cara Menjalankan](#cara-menjalankan)
+12. [Status Pengerjaan](#status-pengerjaan)
+13. [Sumber Data](#sumber-data)
 
 ---
 
@@ -34,7 +39,7 @@ Repository ini membandingkan dua algoritma klasifikasi, **k-Nearest Neighbors (k
 | Naula Alfiyatul Fauziyyah | 2488010063 | Varian 2: penyetelan parameter k-NN |
 | Hanifa Eka Fauziah | 2488010060 | Varian 3: Naïve Bayes |
 
-Praproses bersama (Pertemuan 12A), tabel perbandingan, dan eksperimen pemilihan fitur (Pertemuan 13) dikerjakan bersama satu kelompok.
+Praproses bersama (Pertemuan 12A), tabel perbandingan dan eksperimen pemilihan fitur (Pertemuan 13), serta pengemasan model dan aplikasi web (Pertemuan 14) dikerjakan bersama satu kelompok.
 
 ## Pertanyaan Analitik
 
@@ -44,8 +49,8 @@ Praproses bersama (Pertemuan 12A), tabel perbandingan, dan eksperimen pemilihan 
 
 **Medical Cost Personal Datasets** (Kaggle, `mirichoi0218/insurance`). Data bersifat simulasi sehingga tidak mewakili peserta asuransi nyata.
 
-- Data mentah: 1.338 baris × 7 kolom, tanpa nilai kosong.
-- Setelah 1 baris duplikat dibuang (indeks 195 dan 581): **1.337 baris** (1.063 bukan perokok, 274 perokok).
+- Data mentah: 1.338 baris × 7 kolom, tanpa nilai kosong (`data/raw/insurance.csv`).
+- Setelah 1 baris duplikat dibuang (indeks 195 dan 581): **1.337 baris** (1.063 bukan perokok, 274 perokok), disimpan di `data/processed/data_bersih.csv`.
 
 | Kolom | Arti | Satuan / Nilai | Peran |
 | --- | --- | --- | --- |
@@ -61,7 +66,7 @@ Kamus data lengkap ada di [`data/kamus_data.csv`](data/kamus_data.csv).
 
 ## Temuan Eksplorasi Data
 
-Eksplorasi lengkap ada di [`notebooks/01_eksplorasi.ipynb`](notebooks/01_eksplorasi.ipynb). Tiga temuan yang menentukan seluruh keputusan berikutnya:
+Eksplorasi lengkap (beserta grafiknya) ada di [`01_eksplorasi.ipynb`](01_eksplorasi.ipynb). Tiga temuan yang menentukan seluruh keputusan berikutnya:
 
 1. **Kelas target tidak seimbang.** Perokok hanya 20,49%. Model yang selalu menjawab "bukan perokok" sudah akurat 79,51%, jadi akurasi menyesatkan. Metrik utama proyek ini adalah **macro-F1** dan **F1 kelas perokok**, dengan pembagian data berstrata.
 2. **`charges` adalah fitur bocor.** Biaya klaim baru diketahui setelah klaim terjadi dan merupakan akibat dari merokok (median 34.456 USD pada perokok vs 7.346 USD pada bukan perokok). Satu pohon keputusan satu tingkat yang hanya memakai `charges` sudah mencapai akurasi 0,927. Kolom ini **tidak masuk fitur utama**.
@@ -69,61 +74,55 @@ Eksplorasi lengkap ada di [`notebooks/01_eksplorasi.ipynb`](notebooks/01_eksplor
 
 Keputusan data lainnya: 1 duplikat dibuang sebelum pembagian data; pencilan `bmi` (9 baris) dan `charges` (139 baris) dipertahankan karena masih wajar; tidak ada imputasi karena tidak ada nilai kosong.
 
-Grafik eksplorasi tersimpan di [`figures/P11/`](figures/P11/):
-
-| Berkas | Isi |
-| --- | --- |
-| `G1_sebaran_kelas.png` | Sebaran kelas `smoker` |
-| `G2_box_fitur.png` | Box plot fitur per kelas |
-| `G3_korelasi.png` | Matriks korelasi |
-| `G4_hist_fitur.png` | Histogram fitur |
-| `G5_charges.png` | Sebaran `charges` |
-| `G6_scatter_bmi_charges.png` | Sebar BMI vs `charges` |
-| `G7_proporsi_kategori.png` | Proporsi perokok per kategori |
-
 ## Struktur Repository
 
 ```
 .
-├── app.py                          
-├── requirements.txt                
 ├── README.md
+├── 00_proposal.pdf                         
+├── 01_eksplorasi.ipynb                      
+├── Medical_Cost_Personal_Kelompok1.ipynb    
 ├── data/
-│   ├── raw/insurance.csv           
-│   ├── processed/data_bersih.csv   
-│   └── kamus_data.csv              
-├── docs/
-│   └── 00_proposal.pdf             
-├── figures/
-│   └── P11/                        
-├── models/
-│   ├── dasar_bersama.joblib        
-│   ├── varian1_knn_dasar.joblib    
-│   ├── varian2_knn_setel.joblib    
-│   ├── varian3_naive_bayes.joblib  
-│   └── artefak_p13.joblib          
-└── notebooks/
-    ├── 01_eksplorasi.ipynb        
-    ├── 02_praproses.ipynb          
-    ├── 03_varian_1.ipynb           
-    ├── 03_Varian_2.ipynb           
-    ├── 03_varian_3.ipynb           
-    ├── 04_perbandingan.ipynb       
-    └── Medical_Cost_Personal_Kelompok1.ipynb   # versi awal eksplorasi (draf kelompok)
+│   ├── raw/insurance.csv                    
+│   ├── processed/data_bersih.csv            
+│   └── kamus_data.csv                       
+├── Pertemuan_12_Praproses_dan_Pembagian/
+│   ├── P12A_Bersama_Praproses_dan_Pembagian.ipynb
+│   ├── P12B_Varian1_kNN_Dasar.ipynb
+│   ├── P12C_Varian2_Penyetelan_kNN.ipynb
+│   ├── P12D_Varian3_Naive_Bayes.ipynb
+│   └── models/
+│       ├── dasar_bersama.joblib             
+│       ├── varian1_knn_dasar.joblib
+│       ├── varian2_knn_setel.joblib
+│       └── varian3_naive_bayes.joblib
+├── Pertemuan_13_Eksperimen_Varian/
+│   ├── P13_Perbandingan_Tiga_Varian.ipynb   
+│   └── artefak_p13.joblib                   
+├── Pertemuan_14_Aplikasi/
+│   └── Pertemuan_14_Artefak_dan_Aplikasi.ipynb   
+├── proyek_akhir_ml/                         
+│   ├── app.py                               
+│   ├── model_terpilih.joblib                
+│   ├── metadata.json                       
+│   ├── requirements.txt                     
+│   ├── config.toml                          
+│   └── lima_baris_uji.csv                   
+└── .devcontainer/devcontainer.json          
 ```
 
 ## Alur Kerja dan Metodologi
 
 ```
-01_eksplorasi ─► 02_praproses ─► 03_varian_1 ┐
- (P11)            (P12A)         03_Varian_2 ├─► 04_perbandingan ─► aplikasi web
-                  │              03_varian_3 ┘     (P13)              (rencana)
+01_eksplorasi ─► P12A (praproses) ─► P12B Varian 1 ┐
+   (P11)                             P12C Varian 2 ├─► P13 perbandingan ─► P14 artefak ─► aplikasi web
+                  │                  P12D Varian 3 ┘                                      (Streamlit)
                   └─ dasar_bersama.joblib dibaca oleh ketiga varian
 ```
 
 **Prinsip yang dijaga di seluruh notebook:**
 
-- **Satu pembagian data untuk tiga varian.** Data dibagi sekali di `02_praproses` (80% latih = 1.069 baris, 20% uji = 268 baris, `stratify`, `random_state=42`). Ketiga varian memuat pembagian itu, tidak membuat ulang. Sidik ringkas pembagian (**kunci data** `a87824690e22`) diperiksa di `04_perbandingan`, dan perbandingan ditolak bila kuncinya berbeda.
+- **Satu pembagian data untuk tiga varian.** Data dibagi sekali di P12A (80% latih = 1.069 baris, 20% uji = 268 baris, `stratify`, `random_state=42`). Ketiga varian memuat pembagian itu, tidak membuat ulang. Sidik ringkas pembagian (**kunci data** `a87824690e22`) diperiksa di P13, dan perbandingan ditolak bila kuncinya berbeda.
 - **Praproses di dalam `Pipeline`.** `ColumnTransformer` (imputasi median, `StandardScaler` untuk k-NN, `OneHotEncoder` untuk `sex` dan `region`) dipasang hanya pada data latih di setiap lipatan, sehingga tidak ada kebocoran dari lipatan validasi. Hasil encoding: 9 kolom (3 numerik + 6 one-hot).
 - **`charges` tidak pernah masuk model utama.** Daftar fitur ditulis eksplisit dan dijaga `assert`. Kolom ini hanya dipakai pada skenario pembanding untuk mengukur besarnya kebocoran.
 - **Data uji dibuka satu kali.** Seluruh pemilihan model memakai validasi silang berstrata 5 lipatan pada data latih. Model dipilih dulu, baru data uji dibuka di Pertemuan 13 hanya untuk melaporkan hasil.
@@ -201,27 +200,39 @@ Penskalaan membantu k-NN secara kecil sampai sedang (+0,027), karena `age` (rent
 3. **Yang kurang adalah sinyal, bukan algoritma.** Saat `charges` ditambahkan, f1_macro k-NN melonjak dari 0,51 menjadi 0,89. Namun `charges` tidak boleh dipakai karena baru diketahui setelah klaim terjadi.
 4. **Formulir aplikasi tetap lima isian** (umur, jenis kelamin, BMI, jumlah anak, wilayah), karena tidak ada fitur yang terbukti aman dibuang.
 
+## Aplikasi Web
+
+🔗 **<https://smoker-predictor.streamlit.app/>** (di-deploy di Streamlit Community Cloud dari folder [`proyek_akhir_ml/`](proyek_akhir_ml/), berkas utama `app.py`)
+
+Aplikasi memuat model terpilih (Varian 2, k-NN disetel) dan tidak melatih ulang apa pun. Tiga halaman:
+
+| Halaman | Fungsi |
+| --- | --- |
+| **Prediksi** | Isi lima masukan (umur, jenis kelamin, BMI, jumlah anak, wilayah), lalu lihat kelas prediksi **Smoker / Non-Smoker** beserta ringkasan isian dan catatan keterbatasan. |
+| **Tentang Model** | Metrik pada data uji (macro-F1, F1 kelas perokok, akurasi) dibandingkan dengan tolok ukur, panduan membaca hasil, serta keterangan data dan keterbatasan. |
+| **Uji Banyak Baris** | Unggah berkas CSV atau ketik data manual untuk memprediksi banyak peserta sekaligus, lalu unduh hasilnya sebagai CSV. Tersedia berkas contoh (`lima_baris_uji.csv`). |
+
+Aplikasi juga menyediakan dua mode tampilan (Full Color dan Clean).
+
+> **Catatan probabilitas.** Model terpilih memakai k=1, sehingga peluang hanya bernilai 0 atau 1. Aplikasi mendeteksi hal ini dan menampilkan peringatan bahwa angka tersebut **bukan tingkat keyakinan**, alih-alih memajang "confidence score" yang menyesatkan.
+
+Berkas masukan CSV untuk Uji Banyak Baris memakai kolom `age, sex, bmi, children, region` (kolom `charges` tidak diperlukan).
+
 ## Keterbatasan
 
 - Data bersifat simulasi, bukan peserta asuransi nyata.
 - Hanya 274 perokok (55 di data uji), sehingga angka data uji sangat sensitif terhadap beberapa baris saja.
 - Hanya 5 lipatan validasi silang; selisih antarvarian yang kecil belum dapat dibedakan dari kebetulan.
-- Model terpilih (k=1) hanya menghasilkan probabilitas 0 atau 1, padahal aplikasi direncanakan menampilkan probabilitas. Ini perlu dipertimbangkan kembali pada tahap aplikasi (lihat catatan di `03_Varian_2.ipynb`).
-- Hasil **tidak boleh dipakai untuk keputusan nyata** (misalnya penentuan premi atau penilaian individu).
+- Model terpilih (k=1) hanya menghasilkan probabilitas 0 atau 1, sehingga aplikasi tidak dapat menampilkan skor keyakinan yang bermakna.
+- Hasil **tidak boleh dipakai untuk keputusan nyata** (misalnya penentuan premi, diagnosis, atau penilaian individu).
 
 ## Cara Menjalankan
 
-Notebook ditulis untuk **Google Colab**: berkas dibaca dari `MyDrive/proyek_akhir_ml/`. Di luar Colab, notebook memakai folder kerja (`.`) atau `models/` sebagai gantinya.
+### Opsi 1: buka aplikasi yang sudah di-deploy
 
-**Versi pustaka.** Berkas `.joblib` menyimpan rujukan ke kelas internal scikit-learn, sehingga versi harus sama dengan saat model disimpan:
+Cukup buka **<https://smoker-predictor.streamlit.app/>**. Bila aplikasi sedang tidur (Streamlit Community Cloud menidurkan aplikasi yang lama tidak dikunjungi), klik tombol untuk membangunkannya dan tunggu beberapa saat.
 
-| Pustaka | Versi |
-| --- | --- |
-| scikit-learn | **1.9.1** (diperiksa dengan `assert` di tiap notebook) |
-| pandas | 2.2.3 |
-| numpy, scipy, matplotlib, seaborn, joblib | versi terbaru yang kompatibel |
-
-Contoh pemasangan lokal:
+### Opsi 2: jalankan aplikasi di komputer sendiri
 
 ```bash
 git clone https://github.com/naulla/ProyekAkhir_B_MedicalCostPersonalAsuransi.git
@@ -230,42 +241,61 @@ cd ProyekAkhir_B_MedicalCostPersonalAsuransi
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-pip install scikit-learn==1.9.1 pandas==2.2.3 numpy scipy matplotlib seaborn joblib jupyter
-jupyter notebook notebooks/
+pip install -r proyek_akhir_ml/requirements.txt
+pip install streamlit            # tidak ada di requirements.txt karena sudah dipasang Streamlit Cloud
+
+streamlit run proyek_akhir_ml/app.py
+```
+
+Aplikasi terbuka di <http://localhost:8501>. Repository ini juga menyertakan konfigurasi **GitHub Codespaces** (`.devcontainer/`) yang langsung menjalankan aplikasi.
+
+### Opsi 3: jalankan notebook
+
+Notebook ditulis untuk **Google Colab** (berkas dibaca dari `MyDrive/proyek_akhir_ml/`). Di luar Colab, notebook memakai folder kerja atau folder `models/` sebagai gantinya.
+
+**Versi pustaka.** Berkas `.joblib` menyimpan rujukan ke kelas internal scikit-learn, sehingga versi harus sama dengan saat model disimpan:
+
+| Pustaka | Versi |
+| --- | --- |
+| scikit-learn | **1.9.1** (diperiksa dengan `assert` di tiap notebook, dan disematkan di `requirements.txt`) |
+| pandas, numpy, joblib | bebas, mengikuti Python di server |
+
+```bash
+pip install scikit-learn==1.9.1 pandas numpy scipy matplotlib seaborn joblib jupyter
+jupyter notebook
 ```
 
 **Urutan menjalankan notebook:**
 
-1. `01_eksplorasi.ipynb`: menghasilkan `data/processed/data_bersih.csv`, `data/kamus_data.csv`, dan `figures/P11/`.
-2. `02_praproses.ipynb`: **dijalankan satu orang saja**, lalu `dasar_bersama.joblib` dibagikan. Bila tiap anggota menjalankannya sendiri, pembagian data berbeda dan ketiga varian tidak lagi dapat dibandingkan.
-3. `03_varian_1`, `03_Varian_2`, `03_varian_3`: boleh dijalankan paralel, masing-masing memuat `dasar_bersama.joblib` dan menyimpan berkas `.joblib` variannya.
-4. `04_perbandingan.ipynb`: membaca ketiga varian, memeriksa kunci data, membuka data uji satu kali, dan menyimpan `artefak_p13.joblib`, serta tabel CSV di `results/` dan grafik di `figures/P13/` (kedua folder ini dibuat otomatis oleh notebook).
+1. `01_eksplorasi.ipynb`: menghasilkan `data/processed/data_bersih.csv` dan `data/kamus_data.csv`.
+2. `Pertemuan_12_.../P12A_Bersama_Praproses_dan_Pembagian.ipynb`: **dijalankan satu orang saja**, lalu `dasar_bersama.joblib` dibagikan. Bila tiap anggota menjalankannya sendiri, pembagian data berbeda dan ketiga varian tidak lagi dapat dibandingkan.
+3. `P12B`, `P12C`, `P12D` (tiga varian): boleh dijalankan paralel, masing-masing memuat `dasar_bersama.joblib` dan menyimpan berkas `.joblib` variannya.
+4. `Pertemuan_13_.../P13_Perbandingan_Tiga_Varian.ipynb`: membaca ketiga varian, memeriksa kunci data, membuka data uji satu kali, dan menyimpan `artefak_p13.joblib`.
+5. `Pertemuan_14_.../Pertemuan_14_Artefak_dan_Aplikasi.ipynb`: mengemas model terpilih menjadi lima berkas aplikasi (`app.py`, `model_terpilih.joblib`, `metadata.json`, `requirements.txt`, `lima_baris_uji.csv`).
 
-Memuat model hasil akhir:
+**Memuat model hasil akhir:**
 
 ```python
 import joblib
-
-artefak = joblib.load("models/artefak_p13.joblib")
-model = artefak["model_terpilih"]          # Pipeline: praproses + k-NN (Varian 2)
-print(artefak["nama_model"], artefak["parameter_terpilih"])
-
 import pandas as pd
+
+model = joblib.load("proyek_akhir_ml/model_terpilih.joblib")   # Pipeline: praproses + k-NN (Varian 2)
+
 contoh = pd.DataFrame([{"age": 35, "sex": "male", "bmi": 28.5,
                         "children": 2, "region": "northwest"}])
-print(model.predict(contoh))               # ['no'] atau ['yes']
+print(model.predict(contoh))                                    # ['no'] atau ['yes']
 ```
 
 > `charges` tidak diperlukan sebagai masukan; `ColumnTransformer` hanya memproses kolom yang terdaftar.
 
 ## Status Pengerjaan
 
-- [x] Proposal disetujui (`docs/00_proposal.pdf`)
-- [x] Pertemuan 11: eksplorasi data
-- [x] Pertemuan 12: praproses bersama dan tiga varian
-- [x] Pertemuan 13: perbandingan tiga varian dan eksperimen pemilihan fitur
-- [ ] Aplikasi web (`app.py` masih kosong): rencananya menerima lima masukan dan menampilkan kelas prediksi beserta probabilitas dari k-NN dan Naïve Bayes secara berdampingan, disertai catatan keterbatasan model
-- [ ] `requirements.txt` belum diisi
+- [☑] Proposal disetujui (`00_proposal.pdf`)
+- [☑] Pertemuan 11: eksplorasi data
+- [☑] Pertemuan 12: praproses bersama dan tiga varian
+- [☑] Pertemuan 13: perbandingan tiga varian dan eksperimen pemilihan fitur
+- [☑] Pertemuan 14: pengemasan model dan aplikasi web
+- [☑] Deploy aplikasi: <https://smoker-predictor.streamlit.app>
 
 ## Sumber Data
 
